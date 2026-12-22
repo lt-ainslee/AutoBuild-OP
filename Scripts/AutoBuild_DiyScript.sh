@@ -24,6 +24,13 @@ Firmware_Diy_Core() {
 	Default_IP="192.168.1.1"
 	# 固件 IP 地址
 	
+	case "${CONFIG_FILE}" in
+	x86_64)
+		Default_IP="10.10.1.1"
+	;;
+	esac
+	# 主路由固件使用独立网段, x86_64-AP 等其他配置保持上方默认值
+	
 	Default_Title="Powered by AutoBuild-Actions"
 	# 固件终端首页显示的额外信息
 	
@@ -143,6 +150,7 @@ EOF
 				sed -i -- 's:/bin/ash:'/bin/bash':g' ${BASE_FILES}/etc/passwd
 				case "${CONFIG_FILE}" in
 				x86_64)
+					sed -i "s/hostname='ImmortalWrt'/hostname='Ainslee-Router'/" ${BASE_FILES}/bin/config_generate
 					AddPackage other vernesong OpenClash dev
 					AddPackage qmodem FUjr QModem main
 
