@@ -25,7 +25,7 @@ Firmware_Diy_Core() {
 	# 固件 IP 地址
 	
 	case "${CONFIG_FILE}" in
-	x86_64)
+	x86_64 | x86_64-Mini)
 		Default_IP="10.10.1.1"
 	;;
 	esac
@@ -149,7 +149,7 @@ EOF
 			x86_64)
 				sed -i -- 's:/bin/ash:'/bin/bash':g' ${BASE_FILES}/etc/passwd
 				case "${CONFIG_FILE}" in
-				x86_64)
+				x86_64 | x86_64-Mini)
 					sed -i "s/hostname='ImmortalWrt'/hostname='Ainslee-Router'/" ${BASE_FILES}/bin/config_generate
 					AddPackage other vernesong OpenClash dev
 					AddPackage qmodem FUjr QModem main
