@@ -230,6 +230,20 @@ jobs:
         name: ${{ env.CONFIG_FILE }}_bin_${{ env.Compile_Date }}
         path: openwrt/bin
 
+    - name: Create Package Repository
+      if: env.Repo_ID != '' && steps.compile.outcome == 'success' && !cancelled()
+      run: |
+        Scripts/AutoBuild_Repo.sh openwrt "$RUNNER_TEMP/repo"
+
+    - name: Upload Package Repository to Artifacts
+      uses: actions/upload-artifact@main
+      if: env.Repo_ID != '' && steps.compile.outcome == 'success' && !cancelled()
+      with:
+        name: opkg-repo-${{ env.Repo_ID }}
+        path: ${{ runner.temp }}/repo
+        if-no-files-found: error
+        compression-level: 0
+
     - name: Upload Firmware to Release
       uses: svenstaro/upload-release-action@v2
       if: env.UPLOAD_RELEASES == 'true' && steps.compile.outcome == 'success' && !cancelled()

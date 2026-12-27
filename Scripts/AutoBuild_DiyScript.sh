@@ -31,6 +31,9 @@ Firmware_Diy_Core() {
 	esac
 	# 主路由固件使用独立网段, x86_64-AP 等其他配置保持上方默认值
 	
+	Default_Repo_URL="http://10.10.1.10:8090"
+	# NAS 软件库地址 (见 NAS/README.md), 仅 x86_64 与 x86_64-Mini 使用, 留空则不启用
+	
 	Default_Title="Powered by AutoBuild-Actions"
 	# 固件终端首页显示的额外信息
 	
@@ -151,6 +154,14 @@ EOF
 				case "${CONFIG_FILE}" in
 				x86_64 | x86_64-Mini)
 					sed -i "s/hostname='ImmortalWrt'/hostname='Ainslee-Router'/" ${BASE_FILES}/bin/config_generate
+					if [[ -n ${Default_Repo_URL} ]]
+					then
+						# 固件只使用与自身同一次编译的软件库, 保证内核模块匹配
+						Repo_ID="${OP_VERSION}-${TARGET_FLAG}-${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+						echo "Repo_ID=${Repo_ID}" >> ${GITHUB_ENV}
+						mkdir -p ${BASE_FILES}/etc/opkg
+						echo "src/gz private ${Default_Repo_URL}/${Repo_ID}" > ${BASE_FILES}/etc/opkg/private-feeds.conf
+					fi
 					AddPackage other vernesong OpenClash dev
 					AddPackage qmodem FUjr QModem main
 
