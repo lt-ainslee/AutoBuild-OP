@@ -1,0 +1,33 @@
+name: opkg-repo
+
+services:
+  sync:
+    image: python:3.13-alpine
+    command: ["python3", "-u", "/app/sync.py"]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      GITHUB_REPO: ${GITHUB_REPO:-lt-ainslee/AutoBuild-OP}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:?请在 .env 中填写 GITHUB_TOKEN}
+      BRANCH: ${BRANCH:-master}
+      KEEP: ${KEEP:-5}
+      PINNED: ${PINNED:-}
+      INTERVAL: ${INTERVAL:-3600}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./sync.py:/app/sync.py:ro
+      - ./data:/data
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  web:
+    image: nginx:stable-alpine
+    ports:
+      - "${BIND_ADDR:-10.10.1.10}:${PORT:-8090}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data:/data:ro
+    restart: unless-stopped
